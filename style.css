@@ -500,6 +500,11 @@ body{
     max-height:80vh;
     overflow-y:auto;
     animation:popupIn .2s cubic-bezier(.4,0,.2,1);
+    display:none;
+}
+
+.popupDialog.show{
+    display:block;
 }
 
 /* Override for manually positioned popups */
@@ -507,6 +512,7 @@ body{
     top:auto;
     left:auto;
     transform:none;
+    display:block;
 }
 
 .popupDialog::before{
