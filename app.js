@@ -154,8 +154,7 @@ function showProfileDialog() {
         workingDaysInput.value = 5;
         hoursPerDayInput.value = 8;
         
-        profileAvatar.innerText = "👤";
-        profileNameTop.style.display = "none";
+        profileEmoji.innerText = "👤";
     }
     profileModal.classList.add("show");
     overlay.classList.add("show");
