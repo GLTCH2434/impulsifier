@@ -86,6 +86,18 @@ body{
     letter-spacing:.3px;
 }
 
+.titleRow{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.appIcon{
+    color:#fff;
+    flex-shrink:0;
+    filter:drop-shadow(0 2px 8px rgba(255,255,255,.2));
+}
+
 .topBarActions{
     display:flex;
     align-items:center;
