@@ -8,13 +8,19 @@ const wishlistEmptyEl = document.getElementById("wishlistEmpty");
 const buyLaterSectionEl = document.getElementById("buyLaterSection");
 const purchasedSectionEl = document.getElementById("purchasedSection");
 
-const profileNameEl = document.getElementById("profileName");
-const profileSalaryEl = document.getElementById("profileSalary");
-const profileHourlyEl = document.getElementById("profileHourly");
-const profileCardEl = document.getElementById("profileCard");
-const fabBtnEl = document.getElementById("fab");
-
 const userNameInput = document.getElementById("userName");
+const monthlySalaryInput = document.getElementById("monthlySalary");
+const workingDaysInput = document.getElementById("workingDays");
+const hoursPerDayInput = document.getElementById("hoursPerDay");
+
+const profileAvatar = document.getElementById("profileAvatar");
+const profileNameTop = document.getElementById("profileNameTop");
+const profileDisplay = document.getElementById("profileDisplay");
+const profileForm = document.getElementById("profileForm");
+const displayName = document.getElementById("displayName");
+const displaySalary = document.getElementById("displaySalary");
+const displayHourly = document.getElementById("displayHourly");
+const editProfileBtn = document.getElementById("editProfileBtn");
 const monthlySalaryInput = document.getElementById("monthlySalary");
 const workingDaysInput = document.getElementById("workingDays");
 const hoursPerDayInput = document.getElementById("hoursPerDay");
@@ -89,22 +95,51 @@ function generateId() {
 // ============ PROFILE ============
 function showProfileDialog() {
     if (profile) {
-        userNameInput.value = profile.name || "";
-        monthlySalaryInput.value = profile.monthlySalary || "";
-        workingDaysInput.value = profile.workingDays || 5;
-        hoursPerDayInput.value = profile.hoursPerDay || 8;
-        document.getElementById("profileModalTitle").innerText = "Edit Profile";
-        fabBtnEl.innerText = "Update Profile";
+        // Show profile display
+        profileDisplay.style.display = "block";
+        profileForm.style.display = "none";
+        editProfileBtn.style.display = "block";
+        document.getElementById("profileModalTitle").innerText = "Profile";
+        
+        const hourly = calculateHourlyRate();
+        displayName.innerText = profile.name;
+        displaySalary.innerText = "Monthly: " + money(profile.monthlySalary);
+        displayHourly.innerText = "Hourly: " + money(hourly.toFixed(2));
+        
+        // Update top bar
+        profileAvatar.innerText = profile.name.charAt(0).toUpperCase();
+        profileNameTop.innerText = profile.name;
+        profileNameTop.style.display = "inline";
     } else {
+        // Show form for first-time setup
+        profileDisplay.style.display = "none";
+        profileForm.style.display = "block";
+        editProfileBtn.style.display = "none";
+        document.getElementById("profileModalTitle").innerText = "Set Up Profile";
+        
         userNameInput.value = "";
         monthlySalaryInput.value = "";
         workingDaysInput.value = 5;
         hoursPerDayInput.value = 8;
-        document.getElementById("profileModalTitle").innerText = "Set Up Profile";
-        fabBtnEl.innerText = "Set Up Profile";
+        
+        // Reset top bar
+        profileAvatar.innerText = "👤";
+        profileNameTop.style.display = "none";
     }
     profileModal.classList.add("show");
     overlay.classList.add("show");
+}
+
+function editProfile() {
+    profileDisplay.style.display = "none";
+    profileForm.style.display = "block";
+    editProfileBtn.style.display = "none";
+    document.getElementById("profileModalTitle").innerText = "Edit Profile";
+    
+    userNameInput.value = profile.name || "";
+    monthlySalaryInput.value = profile.monthlySalary || "";
+    workingDaysInput.value = profile.workingDays || 5;
+    hoursPerDayInput.value = profile.hoursPerDay || 8;
 }
 
 function closeProfileDialog() {
@@ -135,22 +170,19 @@ function saveProfile() {
     saveAll();
     renderProfile();
     closeProfileDialog();
-    showToast(profile ? "Profile Updated ✓" : "Profile Saved ✓");
+    showToast("Profile Saved ✓");
 }
 
 function renderProfile() {
     if (!profile) {
-        profileNameEl.innerText = "Not set";
-        profileSalaryEl.innerText = "₹0";
-        profileHourlyEl.innerText = "₹0/hr";
-        fabBtnEl.innerText = "Set Up Profile";
+        profileAvatar.innerText = "👤";
+        profileNameTop.style.display = "none";
         return;
     }
     const hourly = calculateHourlyRate();
-    profileNameEl.innerText = profile.name;
-    profileSalaryEl.innerText = money(profile.monthlySalary);
-    profileHourlyEl.innerText = money(hourly.toFixed(2)) + "/hr";
-    fabBtnEl.innerText = "Edit Profile";
+    profileAvatar.innerText = profile.name.charAt(0).toUpperCase();
+    profileNameTop.innerText = profile.name;
+    profileNameTop.style.display = "inline";
     renderAllLists(); // Re-render lists with new hourly rate
 }
 

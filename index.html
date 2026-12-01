@@ -44,8 +44,9 @@
     </div>
 
     <div class="topBarActions">
-        <button onclick="showProfileDialog()" class="topBarBtn" title="Edit Profile" aria-label="Edit Profile">
-            ✏️
+        <button onclick="showProfileDialog()" class="topBarBtn profileBtn" title="Profile" aria-label="Profile">
+            <span id="profileAvatar">👤</span>
+            <span id="profileNameTop" style="display:none;"></span>
         </button>
         <button onclick="showStatsDialog()" class="topBarBtn" title="Stats" aria-label="Stats">
             📊
@@ -53,25 +54,6 @@
     </div>
 
 </header>
-
-<!-- PROFILE CARD -->
-<section class="balanceCard" id="profileCard">
-    <p>Your Profile</p>
-    <h2 id="profileName">Not set</h2>
-    <div class="stats">
-        <div class="stat incomeCard">
-            <div class="label">Monthly Salary</div>
-            <h3 id="profileSalary">₹0</h3>
-        </div>
-        <div class="stat expenseCard">
-            <div class="label">Hourly Rate</div>
-            <h3 id="profileHourly">₹0/hr</h3>
-        </div>
-    </div>
-    <button id="fab" onclick="showProfileDialog()" class="primaryBtn" style="margin-top:20px;">
-        Set Up Profile
-    </button>
-</section>
 
 <!-- ADD PRODUCT -->
 <section class="card">
@@ -104,12 +86,21 @@
 <div id="overlay" onclick="closeProfileDialog()"></div>
 
 <div id="profileModal">
-    <h2 id="profileModalTitle">Set Up Profile</h2>
-    <input id="userName" type="text" placeholder="Your name">
-    <input id="monthlySalary" type="number" placeholder="Monthly salary (₹)" step="0.01" min="0">
-    <input id="workingDays" type="number" placeholder="Working days per week" min="1" max="7" step="1" value="5">
-    <input id="hoursPerDay" type="number" placeholder="Hours per day" min="1" max="24" step="0.5" value="8">
-    <button onclick="saveProfile()">Save Profile</button>
+    <h2 id="profileModalTitle">Profile</h2>
+    <div id="profileDisplay" style="display:none; text-align:center; padding:16px 0; border-bottom:1px solid var(--card-border); margin-bottom:16px;">
+        <div style="font-size:48px; margin-bottom:8px;">👤</div>
+        <div id="displayName" style="font-size:20px; font-weight:700;"></div>
+        <div id="displaySalary" style="font-size:14px; color:var(--text-dim); margin-top:4px;"></div>
+        <div id="displayHourly" style="font-size:14px; color:var(--gold); font-weight:600; margin-top:4px;"></div>
+    </div>
+    <div id="profileForm">
+        <input id="userName" type="text" placeholder="Your name">
+        <input id="monthlySalary" type="number" placeholder="Monthly salary (₹)" step="0.01" min="0">
+        <input id="workingDays" type="number" placeholder="Working days per week" min="1" max="7" step="1" value="5">
+        <input id="hoursPerDay" type="number" placeholder="Hours per day" min="1" max="24" step="0.5" value="8">
+        <button onclick="saveProfile()">Save Profile</button>
+    </div>
+    <button onclick="editProfile()" id="editProfileBtn" style="display:none; background:transparent; color:var(--blue); box-shadow:none; border:1px solid var(--blue); margin-top:12px;">Edit Profile</button>
 </div>
 
 <!-- REMINDER DIALOG -->
