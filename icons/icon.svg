@@ -1,43 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Background circle with gradient -->
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#1e3a8a"/>
-      <stop offset="50%" style="stop-color:#581c87"/>
-      <stop offset="100%" style="stop-color:#1e3a8a"/>
-    </linearGradient>
-    <linearGradient id="coinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#fbbf24"/>
-      <stop offset="50%" style="stop-color:#f59e0b"/>
-      <stop offset="100%" style="stop-color:#d97706"/>
-    </linearGradient>
-    <linearGradient id="pauseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#ef4444"/>
-      <stop offset="100%" style="stop-color:#dc2626"/>
-    </linearGradient>
-    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#fbbf24"/>
-      <stop offset="100%" style="stop-color:#fff"/>
-    </linearGradient>
-  </defs>
+  <!-- Black background -->
+  <rect width="512" height="512" fill="#000"/>
   
-  <!-- Background circle -->
-  <circle cx="256" cy="256" r="240" fill="url(#bgGrad)"/>
+  <!-- White coin circle -->
+  <circle cx="256" cy="220" r="140" fill="none" stroke="#fff" stroke-width="8"/>
+  <circle cx="256" cy="220" r="132" fill="#fff"/>
   
-  <!-- Coin/Circle base -->
-  <circle cx="256" cy="200" r="130" fill="url(#coinGrad)" stroke="#fff" stroke-width="4" opacity="0.3"/>
-  <circle cx="256" cy="200" r="122" fill="url(#coinGrad)"/>
-  
-  <!-- Pause symbol (stop/think) -->
-  <rect x="216" y="140" width="20" height="90" rx="6" fill="url(#pauseGrad)"/>
-  <rect x="276" y="140" width="20" height="90" rx="6" fill="url(#pauseGrad)"/>
-  
-  <!-- Subtle shine on coin -->
-  <ellipse cx="210" cy="160" rx="30" ry="15" fill="#fff" opacity="0.15"/>
-  
-  <!-- App name "Impulsifier" at bottom (readable at 512px, scales down) -->
-  <text x="256" y="380" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="800" fill="url(#textGrad)" text-anchor="middle" letter-spacing="1.5">Impulsifier</text>
-  
-  <!-- Subtitle hint -->
-  <text x="256" y="420" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" fill="#fff" opacity="0.6" text-anchor="middle" letter-spacing="0.5">Think before you spend</text>
+  <!-- White pause symbol (stop/think) -->
+  <rect x="216" y="150" width="24" height="110" rx="8" fill="#000"/>
+  <rect x="272" y="150" width="24" height="110" rx="8" fill="#000"/>
 </svg>
