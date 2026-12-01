@@ -140,9 +140,7 @@ function showProfileDialog() {
         displaySalary.innerText = "Monthly: " + money(profile.monthlySalary);
         displayHourly.innerText = "Hourly: " + money(hourly.toFixed(2));
         
-        profileAvatar.innerText = profile.name.charAt(0).toUpperCase();
-        profileNameTop.innerText = profile.name;
-        profileNameTop.style.display = "inline";
+        profileEmoji.innerText = profile.name.charAt(0).toUpperCase();
     } else {
         profileDisplay.style.display = "none";
         profileForm.style.display = "block";
