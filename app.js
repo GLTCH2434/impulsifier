@@ -446,15 +446,19 @@ function openItemActionPopup(item, listType) {
     
     // Position item popup above list popup
     const listRect = listPopup.getBoundingClientRect();
+    itemActionPopup.classList.add("manual-position", "show");
     itemActionPopup.style.top = `${listRect.top - 10}px`;
     itemActionPopup.style.left = `${listRect.left}px`;
     itemActionPopup.style.width = `${listRect.width}px`;
-    
-    itemActionPopup.classList.add("show");
+    itemActionPopup.style.transform = 'none';
 }
 
 function closeItemActionPopup() {
-    itemActionPopup.classList.remove("show");
+    itemActionPopup.classList.remove("show", "manual-position");
+    itemActionPopup.style.top = '';
+    itemActionPopup.style.left = '';
+    itemActionPopup.style.width = '';
+    itemActionPopup.style.transform = '';
     selectedItemId = null;
     selectedListType = null;
 }

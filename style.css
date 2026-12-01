@@ -485,6 +485,9 @@ body{
 /* Popup Dialog (anchored) */
 .popupDialog{
     position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
     background:var(--bg-elevated);
     border:1px solid var(--card-border);
     border-radius:var(--radius);
@@ -493,7 +496,17 @@ body{
     z-index:2000;
     min-width:280px;
     max-width:340px;
+    width:90%;
+    max-height:80vh;
+    overflow-y:auto;
     animation:popupIn .2s cubic-bezier(.4,0,.2,1);
+}
+
+/* Override for manually positioned popups */
+.popupDialog.manual-position{
+    top:auto;
+    left:auto;
+    transform:none;
 }
 
 .popupDialog::before{
