@@ -2,7 +2,6 @@
 const productNameInput = document.getElementById("productName");
 const productPriceInput = document.getElementById("productPrice");
 const checkBtn = document.getElementById("checkBtn");
-const listCardsEl = document.getElementById("listCards");
 
 const userNameInput = document.getElementById("userName");
 const monthlySalaryInput = document.getElementById("monthlySalary");
@@ -31,14 +30,31 @@ const thinkReminderDialog = document.getElementById("thinkReminderDialog");
 const thinkReminderProductName = document.getElementById("thinkReminderProductName");
 const thinkReminderInfo = document.getElementById("thinkReminderInfo");
 
-const wishlistActionDialog = document.getElementById("wishlistActionDialog");
-const wishlistActionProductName = document.getElementById("wishlistActionProductName");
-const wishlistActionInfo = document.getElementById("wishlistActionInfo");
-
 const toast = document.getElementById("toast");
 const overlay = document.getElementById("overlay");
 const profileModal = document.getElementById("profileModal");
 const statsDialog = document.getElementById("statsDialog");
+
+// List popup elements
+const listPopupOverlay = document.getElementById("listPopupOverlay");
+const listPopup = document.getElementById("listPopup");
+const listPopupTitle = document.getElementById("listPopupTitle");
+const listPopupItems = document.getElementById("listPopupItems");
+const listPopupEmpty = document.getElementById("listPopupEmpty");
+
+// Item action popup elements
+const itemActionPopup = document.getElementById("itemActionPopup");
+const itemActionTitle = document.getElementById("itemActionTitle");
+const itemActionInfo = document.getElementById("itemActionInfo");
+const itemActionButtons = document.getElementById("itemActionButtons");
+
+// List subtitle/count elements
+const thinkCount = document.getElementById("thinkCount");
+const wishlistCount = document.getElementById("wishlistCount");
+const purchasedCount = document.getElementById("purchasedCount");
+const thinkSubtitle = document.getElementById("thinkSubtitle");
+const wishlistSubtitle = document.getElementById("wishlistSubtitle");
+const purchasedSubtitle = document.getElementById("purchasedSubtitle");
 
 let profile = JSON.parse(localStorage.getItem("impulsifierProfile")) || null;
 let wishlist = JSON.parse(localStorage.getItem("impulsifierWishlist")) || [];
@@ -50,8 +66,14 @@ let currentCheckProduct = null;
 let pendingThinkProduct = null;
 let currentThinkItemId = null;
 let currentWishlistItemId = null;
+let currentPurchasedItemId = null;
+let currentThinkActionId = null;
 
-// ============ HELPERS ============
+// For list popup
+let currentListType = null; // 'think', 'wishlist', 'purchased'
+let selectedItemId = null;
+let selectedListType = null;
+
 function money(x) {
     return "₹" + Number(x).toLocaleString("en-IN");
 }
@@ -218,7 +240,6 @@ function checkProduct() {
     const workTime = calculateWorkTime(price);
     currentCheckProduct = { name, price, workTime };
 
-    // Show check dialog
     checkDialogTitle.innerText = "🔍  Decision Time";
     checkProductInfo.innerHTML = `
         <div class="checkProductName">${escapeHtml(name)}</div>
@@ -227,7 +248,6 @@ function checkProduct() {
     `;
     checkDialog.classList.add("show");
 
-    // Clear inputs
     productNameInput.value = "";
     productPriceInput.value = "";
 }
@@ -246,18 +266,14 @@ function decideProduct(decision) {
     };
 
     if (decision === "buy") {
-        // Add to Wishlist
         wishlist.unshift(product);
         saveAll();
         renderListCards();
         showToast("Added to Wishlist ✓");
         currentCheckProduct = null;
     } else if (decision === "later") {
-        // Show reminder dialog, then add to Think List
-        // Store product data for reminder dialog to use
         pendingThinkProduct = product;
         showReminderDialog(product);
-        // Don't nullify currentCheckProduct yet - wait for saveReminder
     } else if (decision === "reject") {
         showToast("Rejected", "error");
         currentCheckProduct = null;
@@ -276,12 +292,10 @@ function closeReminderDialog() {
     reminderDialog.classList.remove("show");
     currentReminderProductId = null;
     pendingThinkProduct = null;
+    currentCheckProduct = null;
 }
 
-function closeReminderDialog() {
-    reminderDialog.classList.remove("show");
-    currentReminderProductId = null;
-}
+let currentReminderProductId = null;
 
 function saveReminder() {
     if (!currentReminderProductId || !pendingThinkProduct) return;
@@ -294,7 +308,6 @@ function saveReminder() {
     const ms = type === "hours" ? value * 60 * 60 * 1000 : value * 24 * 60 * 60 * 1000;
     const triggerAt = Date.now() + ms;
 
-    // Use pendingThinkProduct which has the correct data
     const thinkItem = {
         id: currentReminderProductId,
         name: pendingThinkProduct.name,
@@ -316,12 +329,201 @@ function saveReminder() {
     scheduleNotification(currentReminderProductId, triggerAt);
     closeReminderDialog();
     renderListCards();
-    showToast(`Added to Think About It list (reminder in ${value} ${type})`);
-    currentCheckProduct = null;
-    currentReminderProductId = null;
+    showToast(`Added to Think About It (reminder in ${value} ${type})`);
 }
 
-// ============ THINK LIST REMINDER RESOLUTION ============
+// ============ LIST POPUP ============
+function openListPopup(type) {
+    currentListType = type;
+    
+    let list, title, accent, subtitle;
+    if (type === "think") {
+        list = thinkList;
+        title = "⏳  Think About It";
+        accent = "var(--gold)";
+        subtitle = `${list.length} item${list.length !== 1 ? 's' : ''}`;
+    } else if (type === "wishlist") {
+        list = wishlist;
+        title = "🛒  Wishlist";
+        accent = "var(--blue)";
+        subtitle = `${list.length} item${list.length !== 1 ? 's' : ''}`;
+    } else if (type === "purchased") {
+        list = purchasedList;
+        title = "✅  Purchased";
+        accent = "var(--green)";
+        subtitle = `${list.length} item${list.length !== 1 ? 's' : ''}`;
+    }
+    
+    listPopupTitle.innerText = title;
+    listPopup.style.setProperty("--popup-accent", accent);
+    
+    renderListPopupItems(list, type);
+    
+    listPopupOverlay.classList.add("show");
+    listPopup.classList.add("show");
+}
+
+function renderListPopupItems(list, type) {
+    listPopupItems.innerHTML = "";
+    
+    if (list.length === 0) {
+        listPopupEmpty.style.display = "block";
+        return;
+    }
+    
+    listPopupEmpty.style.display = "none";
+    
+    list.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "productItem";
+        li.style.setProperty("--item-accent", 
+            type === "think" ? "var(--gold)" : 
+            type === "wishlist" ? "var(--blue)" : "var(--green)");
+        li.onclick = (e) => {
+            e.stopPropagation();
+            openItemActionPopup(item, type);
+        };
+        
+        li.innerHTML = `
+            <div class="productItemContent">
+                <span class="productItemName">${escapeHtml(item.name)}</span>
+                <span class="productItemPrice">${money(item.price)}</span>
+            </div>
+        `;
+        listPopupItems.appendChild(li);
+    });
+}
+
+function closeListPopup() {
+    listPopupOverlay.classList.remove("show");
+    listPopup.classList.remove("show");
+    currentListType = null;
+}
+
+// ============ ITEM ACTION POPUP ============
+function openItemActionPopup(item, listType) {
+    selectedItemId = item.id;
+    selectedListType = listType;
+    
+    let title, accent;
+    if (listType === "think") {
+        title = "⏳  Think About It";
+        accent = "var(--gold)";
+    } else if (listType === "wishlist") {
+        title = "🛒  Wishlist";
+        accent = "var(--blue)";
+    } else if (listType === "purchased") {
+        title = "✅  Purchased";
+        accent = "var(--green)";
+    }
+    
+    itemActionTitle.innerText = title;
+    itemActionPopup.style.setProperty("--popup-accent", accent);
+    
+    itemActionInfo.innerHTML = `
+        <div class="popupName">${escapeHtml(item.name)}</div>
+        <div class="popupPrice">${money(item.price)}</div>
+    `;
+    
+    // Build action buttons based on list type
+    let buttonsHtml = "";
+    if (listType === "think") {
+        buttonsHtml = `
+            <button class="actionBtn buyBtn" onclick="resolveThinkItemFromList('wishlist')">📝  Move to Wishlist</button>
+            <button class="actionBtn rejectBtn" onclick="resolveThinkItemFromList('reject')">❌  Reject</button>
+        `;
+    } else if (listType === "wishlist") {
+        buttonsHtml = `
+            <button class="actionBtn buyBtn" onclick="resolveWishlistItem('bought')">✅  Bought</button>
+            <button class="actionBtn rejectBtn" onclick="resolveWishlistItem('reject')">❌  Reject</button>
+        `;
+    } else if (listType === "purchased") {
+        buttonsHtml = `
+            <button class="actionBtn rejectBtn" onclick="resolvePurchasedItem('reject')">❌  Remove</button>
+        `;
+    }
+    itemActionButtons.innerHTML = buttonsHtml;
+    
+    // Position item popup above list popup
+    const listRect = listPopup.getBoundingClientRect();
+    itemActionPopup.style.top = `${listRect.top - 10}px`;
+    itemActionPopup.style.left = `${listRect.left}px`;
+    itemActionPopup.style.width = `${listRect.width}px`;
+    
+    itemActionPopup.classList.add("show");
+}
+
+function closeItemActionPopup() {
+    itemActionPopup.classList.remove("show");
+    selectedItemId = null;
+    selectedListType = null;
+}
+
+// ============ THINK LIST ACTIONS ============
+function resolveThinkItemFromList(action) {
+    if (!selectedItemId || selectedListType !== "think") return;
+    
+    const idx = thinkList.findIndex(p => p.id === selectedItemId);
+    if (idx === -1) return;
+    
+    const item = thinkList[idx];
+    thinkList.splice(idx, 1);
+    reminders = reminders.filter(r => r.productId !== selectedItemId);
+    
+    if (action === "wishlist") {
+        wishlist.unshift(item);
+        showToast("Moved to Wishlist ✓");
+    } else if (action === "reject") {
+        showToast("Rejected", "error");
+    }
+    
+    saveAll();
+    renderListCards();
+    closeItemActionPopup();
+    // Refresh list popup
+    renderListPopupItems(thinkList, "think");
+}
+
+// ============ WISHLIST ACTIONS ============
+function resolveWishlistItem(action) {
+    if (!selectedItemId || selectedListType !== "wishlist") return;
+    
+    const idx = wishlist.findIndex(p => p.id === selectedItemId);
+    if (idx === -1) return;
+    
+    const item = wishlist[idx];
+    wishlist.splice(idx, 1);
+    
+    if (action === "bought") {
+        purchasedList.unshift({ ...item, purchasedAt: new Date().toISOString() });
+        showToast("Marked as Bought ✓");
+    } else if (action === "reject") {
+        showToast("Rejected", "error");
+    }
+    
+    saveAll();
+    renderListCards();
+    closeItemActionPopup();
+    renderListPopupItems(wishlist, "wishlist");
+}
+
+// ============ PURCHASED ACTIONS ============
+function resolvePurchasedItem(action) {
+    if (!selectedItemId || selectedListType !== "purchased") return;
+    
+    const idx = purchasedList.findIndex(p => p.id === selectedItemId);
+    if (idx === -1) return;
+    
+    purchasedList.splice(idx, 1);
+    showToast("Removed", "error");
+    
+    saveAll();
+    renderListCards();
+    closeItemActionPopup();
+    renderListPopupItems(purchasedList, "purchased");
+}
+
+// ============ THINK REMINDER (timer expired) ============
 function showThinkReminder(item) {
     currentThinkItemId = item.id;
     thinkReminderProductName.innerText = item.name;
@@ -343,8 +545,6 @@ function resolveThinkItem(action) {
     
     const item = thinkList[idx];
     thinkList.splice(idx, 1);
-    
-    // Remove reminder
     reminders = reminders.filter(r => r.productId !== currentThinkItemId);
     
     if (action === "wishlist") {
@@ -359,116 +559,21 @@ function resolveThinkItem(action) {
     currentThinkItemId = null;
 }
 
-// ============ WISHLIST ACTIONS ============
-function showWishlistAction(item) {
-    currentWishlistItemId = item.id;
-    wishlistActionProductName.innerText = item.name;
-    wishlistActionInfo.innerHTML = `
-        <div class="checkProductName">${escapeHtml(item.name)}</div>
-        <div class="checkProductPrice">${money(item.price)}</div>
-        <div class="checkProductWorkTime">${item.workTime} of work</div>
-    `;
-    wishlistActionDialog.classList.add("show");
-}
-
-function resolveWishlistItem(action) {
-    wishlistActionDialog.classList.remove("show");
-    
-    if (!currentWishlistItemId) return;
-    
-    const idx = wishlist.findIndex(p => p.id === currentWishlistItemId);
-    if (idx === -1) return;
-    
-    const item = wishlist[idx];
-    wishlist.splice(idx, 1);
-    
-    if (action === "bought") {
-        purchasedList.unshift({ ...item, purchasedAt: new Date().toISOString() });
-        showToast("Marked as Bought ✓");
-    } else if (action === "reject") {
-        showToast("Rejected", "error");
-    }
-    
-    saveAll();
-    renderListCards();
-    currentWishlistItemId = null;
-}
-
 // ============ RENDER LIST CARDS ============
 function renderListCards() {
     const hourly = calculateHourlyRate();
     
-    // Think About It List
-    const thinkTotalValue = thinkList.reduce((sum, p) => sum + p.price, 0);
-    const thinkTotalHours = thinkList.reduce((sum, p) => sum + (p.price / hourly), 0);
+    // Think
+    thinkCount.innerText = thinkList.length;
+    thinkSubtitle.innerText = `${thinkList.length} item${thinkList.length !== 1 ? 's' : ''}`;
     
     // Wishlist
-    const wishlistTotalValue = wishlist.reduce((sum, p) => sum + p.price, 0);
-    const wishlistTotalHours = wishlist.reduce((sum, p) => sum + (p.price / hourly), 0);
+    wishlistCount.innerText = wishlist.length;
+    wishlistSubtitle.innerText = `${wishlist.length} item${wishlist.length !== 1 ? 's' : ''}`;
     
     // Purchased
-    const purchasedTotalValue = purchasedList.reduce((sum, p) => sum + p.price, 0);
-    const purchasedTotalHours = purchasedList.reduce((sum, p) => sum + (p.price / hourly), 0);
-    
-    let html = "";
-    
-    // Think About It Card
-    html += `
-        <div class="listCard ${thinkList.length === 0 ? 'empty' : ''}" 
-             style="--card-accent: var(--gold);" 
-             onclick="${thinkList.length > 0 ? 'showThinkList()' : ''}">
-            <div class="listCardIcon">⏳</div>
-            <div class="listCardInfo">
-                <div class="listCardTitle">Think About It</div>
-                <div class="listCardSubtitle">${thinkList.length} item${thinkList.length !== 1 ? 's' : ''} • ${formatTime(thinkTotalHours)} work</div>
-            </div>
-            <div class="listCardCount">${thinkList.length}</div>
-        </div>
-    `;
-    
-    // Wishlist Card
-    html += `
-        <div class="listCard ${wishlist.length === 0 ? 'empty' : ''}" 
-             style="--card-accent: var(--blue);" 
-             onclick="${wishlist.length > 0 ? 'showWishlist()' : ''}">
-            <div class="listCardIcon">🛒</div>
-            <div class="listCardInfo">
-                <div class="listCardTitle">Wishlist</div>
-                <div class="listCardSubtitle">${wishlist.length} item${wishlist.length !== 1 ? 's' : ''} • ${formatTime(wishlistTotalHours)} work</div>
-            </div>
-            <div class="listCardCount">${wishlist.length}</div>
-        </div>
-    `;
-    
-    // Purchased Card
-    html += `
-        <div class="listCard ${purchasedList.length === 0 ? 'empty' : ''}" 
-             style="--card-accent: var(--green);" 
-             onclick="${purchasedList.length > 0 ? 'showPurchased()' : ''}">
-            <div class="listCardIcon">✅</div>
-            <div class="listCardInfo">
-                <div class="listCardTitle">Purchased</div>
-                <div class="listCardSubtitle">${purchasedList.length} item${purchasedList.length !== 1 ? 's' : ''} • ${formatTime(purchasedTotalHours)} work</div>
-            </div>
-            <div class="listCardCount">${purchasedList.length}</div>
-        </div>
-    `;
-    
-    listCardsEl.innerHTML = html;
-}
-
-// List detail functions (for future expansion or clicking cards)
-function showThinkList() {
-    // Could expand to show detail view
-    showStatsDialog(); // For now, stats shows all
-}
-
-function showWishlist() {
-    showStatsDialog();
-}
-
-function showPurchased() {
-    showStatsDialog();
+    purchasedCount.innerText = purchasedList.length;
+    purchasedSubtitle.innerText = `${purchasedList.length} item${purchasedList.length !== 1 ? 's' : ''}`;
 }
 
 // ============ NOTIFICATIONS ============
@@ -483,7 +588,6 @@ function scheduleNotification(productId, triggerAt) {
 
     const delay = triggerAt - Date.now();
     if (delay <= 0) {
-        // Trigger immediately if already past
         setTimeout(() => triggerThinkReminder(productId), 100);
         return;
     }
@@ -494,10 +598,8 @@ function scheduleNotification(productId, triggerAt) {
 function triggerThinkReminder(productId) {
     const item = thinkList.find(p => p.id === productId);
     if (item) {
-        // Show in-app dialog
         showThinkReminder(item);
         
-        // Also try browser notification
         if ("Notification" in window && Notification.permission === "granted") {
             new Notification("Impulsifier: Time to Decide", {
                 body: `${item.name} (${money(item.price)}) - ${item.workTime} of work`,
@@ -506,7 +608,6 @@ function triggerThinkReminder(productId) {
             });
         }
     }
-    // Clean up triggered reminder
     reminders = reminders.filter(r => r.productId !== productId || r.triggerAt <= Date.now());
     saveAll();
 }
@@ -517,7 +618,6 @@ function checkPendingReminders() {
         if (r.triggerAt > now) {
             scheduleNotification(r.productId, r.triggerAt);
         } else {
-            // Triggered while app was closed
             triggerThinkReminder(r.productId);
         }
     });
@@ -542,6 +642,13 @@ function renderStats() {
 
     const hourly = calculateHourlyRate();
     
+    const thinkValue = thinkList.reduce((sum, p) => sum + p.price, 0);
+    const thinkHours = thinkList.reduce((sum, p) => sum + (p.price / hourly), 0);
+    const wishlistValue = wishlist.reduce((sum, p) => sum + p.price, 0);
+    const wishlistHours = wishlist.reduce((sum, p) => sum + (p.price / hourly), 0);
+    const purchasedValue = purchasedList.reduce((sum, p) => sum + p.price, 0);
+    const purchasedHours = purchasedList.reduce((sum, p) => sum + (p.price / hourly), 0);
+    
     let html = `
         <div class="statsGrid">
             <div class="statCard">
@@ -563,17 +670,14 @@ function renderStats() {
         </div>
     `;
 
-    // Think About It Section
     if (thinkList.length > 0) {
-        const totalValue = thinkList.reduce((sum, p) => sum + p.price, 0);
-        const totalHours = thinkList.reduce((sum, p) => sum + (p.price / hourly), 0);
         html += `
             <div class="statsSection">
-                <div class="statsSectionTitle">⏳ Think About It (${thinkList.length} items • ${money(totalValue)} • ${formatTime(totalHours)} work)</div>
+                <div class="statsSectionTitle">⏳ Think About It (${thinkList.length} items • ${money(thinkValue)} • ${formatTime(thinkHours)} work)</div>
         `;
         thinkList.forEach(p => {
             html += `
-                <div class="statsItem" data-think-id="${p.id}" style="cursor:pointer;">
+                <div class="statsItem">
                     <div class="statsItemInfo">
                         <span class="statsItemName">${escapeHtml(p.name)}</span>
                         <span class="statsItemWorkTime">${p.workTime} work</span>
@@ -585,17 +689,14 @@ function renderStats() {
         html += `</div>`;
     }
 
-    // Wishlist Section
     if (wishlist.length > 0) {
-        const totalValue = wishlist.reduce((sum, p) => sum + p.price, 0);
-        const totalHours = wishlist.reduce((sum, p) => sum + (p.price / hourly), 0);
         html += `
             <div class="statsSection">
-                <div class="statsSectionTitle">🛒 Wishlist (${wishlist.length} items • ${money(totalValue)} • ${formatTime(totalHours)} work)</div>
+                <div class="statsSectionTitle">🛒 Wishlist (${wishlist.length} items • ${money(wishlistValue)} • ${formatTime(wishlistHours)} work)</div>
         `;
         wishlist.forEach(p => {
             html += `
-                <div class="statsItem" data-wishlist-id="${p.id}" style="cursor:pointer;">
+                <div class="statsItem">
                     <div class="statsItemInfo">
                         <span class="statsItemName">${escapeHtml(p.name)}</span>
                         <span class="statsItemWorkTime">${p.workTime} work</span>
@@ -607,13 +708,10 @@ function renderStats() {
         html += `</div>`;
     }
 
-    // Purchased Section
     if (purchasedList.length > 0) {
-        const totalValue = purchasedList.reduce((sum, p) => sum + p.price, 0);
-        const totalHours = purchasedList.reduce((sum, p) => sum + (p.price / hourly), 0);
         html += `
             <div class="statsSection">
-                <div class="statsSectionTitle">✅ Purchased (${purchasedList.length} items • ${money(totalValue)} • ${formatTime(totalHours)} work)</div>
+                <div class="statsSectionTitle">✅ Purchased (${purchasedList.length} items • ${money(purchasedValue)} • ${formatTime(purchasedHours)} work)</div>
         `;
         purchasedList.forEach(p => {
             html += `
@@ -640,23 +738,6 @@ function renderStats() {
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js");
 }
-
-// ============ EVENT DELEGATION ============
-document.addEventListener('click', e => {
-    const thinkItem = e.target.closest('[data-think-id]');
-    if (thinkItem) {
-        const id = thinkItem.dataset.thinkId;
-        const item = thinkList.find(p => p.id === id);
-        if (item) showThinkReminder(item);
-    }
-    
-    const wishlistItem = e.target.closest('[data-wishlist-id]');
-    if (wishlistItem) {
-        const id = wishlistItem.dataset.wishlistId;
-        const item = wishlist.find(p => p.id === id);
-        if (item) showWishlistAction(item);
-    }
-});
 
 // ============ INIT ============
 requestNotificationPermission();

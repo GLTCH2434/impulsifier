@@ -61,9 +61,37 @@
     <button id="checkBtn" onclick="checkProduct()">CHECK</button>
 </section>
 
-<!-- LIST CARDS - Vertical buttons -->
+<!-- THREE LIST CARDS -->
 <div class="listCards" id="listCards">
-    <!-- Dynamically generated -->
+    <!-- Think About It Card -->
+    <div class="listCard" style="--card-accent: var(--gold);" onclick="openListPopup('think')">
+        <div class="listCardIcon">⏳</div>
+        <div class="listCardInfo">
+            <div class="listCardTitle">Think About It</div>
+            <div class="listCardSubtitle" id="thinkSubtitle">0 items</div>
+        </div>
+        <div class="listCardCount" id="thinkCount">0</div>
+    </div>
+
+    <!-- Wishlist Card -->
+    <div class="listCard" style="--card-accent: var(--blue);" onclick="openListPopup('wishlist')">
+        <div class="listCardIcon">🛒</div>
+        <div class="listCardInfo">
+            <div class="listCardTitle">Wishlist</div>
+            <div class="listCardSubtitle" id="wishlistSubtitle">0 items</div>
+        </div>
+        <div class="listCardCount" id="wishlistCount">0</div>
+    </div>
+
+    <!-- Purchased Card -->
+    <div class="listCard" style="--card-accent: var(--green);" onclick="openListPopup('purchased')">
+        <div class="listCardIcon">✅</div>
+        <div class="listCardInfo">
+            <div class="listCardTitle">Purchased</div>
+            <div class="listCardSubtitle" id="purchasedSubtitle">0 items</div>
+        </div>
+        <div class="listCardCount" id="purchasedCount">0</div>
+    </div>
 </div>
 
 <!-- PROFILE DIALOG -->
@@ -100,6 +128,21 @@
     </div>
 </div>
 
+<!-- LIST POPUP (for Think/Wishlist/Purchased) -->
+<div id="listPopupOverlay" class="popupOverlay" onclick="closeListPopup()"></div>
+<div id="listPopup" class="popupDialog">
+    <h3 id="listPopupTitle">List</h3>
+    <ul id="listPopupItems" class="productList"></ul>
+    <div id="listPopupEmpty" class="listEmpty" style="display:none;">No items in this list</div>
+</div>
+
+<!-- ITEM ACTION POPUP (opens above list popup) -->
+<div id="itemActionPopup" class="popupDialog">
+    <h3 id="itemActionTitle">Action</h3>
+    <div id="itemActionInfo" class="popupInfo"></div>
+    <div id="itemActionButtons" class="popupActions"></div>
+</div>
+
 <!-- THINK-ABOUT-IT REMINDER DIALOG (when timer expires) -->
 <div id="thinkReminderDialog" class="dialog">
     <div class="dialogBox">
@@ -109,19 +152,6 @@
         <div class="checkActions">
             <button class="actionBtn buyBtn" onclick="resolveThinkItem('wishlist')">📝  Move to Wishlist</button>
             <button class="actionBtn rejectBtn" onclick="resolveThinkItem('reject')">❌  Reject</button>
-        </div>
-    </div>
-</div>
-
-<!-- WISHLIST ITEM ACTION DIALOG -->
-<div id="wishlistActionDialog" class="dialog">
-    <div class="dialogBox">
-        <h2>🛒  Wishlist Action</h2>
-        <p style="color:var(--text-dim); margin-bottom:16px; font-size:14px;">Action for <strong id="wishlistActionProductName"></strong></p>
-        <div id="wishlistActionInfo"></div>
-        <div class="checkActions">
-            <button class="actionBtn buyBtn" onclick="resolveWishlistItem('bought')">✅  Bought</button>
-            <button class="actionBtn rejectBtn" onclick="resolveWishlistItem('reject')">❌  Reject</button>
         </div>
     </div>
 </div>

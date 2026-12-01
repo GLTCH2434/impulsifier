@@ -388,6 +388,197 @@ body{
     opacity:.7;
 }
 
+/* Section Header */
+.sectionHeader{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+}
+
+.sectionHeader h2{
+    margin:0;
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:-.3px;
+}
+
+.sectionCount{
+    background:rgba(255,255,255,.1);
+    padding:4px 12px;
+    border-radius:12px;
+    font-size:14px;
+    font-weight:700;
+    color:var(--text-dim);
+}
+
+/* Product List Items */
+.productList{
+    list-style:none;
+    margin:0;
+    padding:0;
+}
+
+.productItem{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:var(--radius-sm);
+    padding:16px 20px;
+    margin-bottom:10px;
+    transition:var(--transition);
+    cursor:pointer;
+    position:relative;
+}
+
+.productItem::before{
+    content:'';
+    position:absolute;
+    left:0;top:0;bottom:0;
+    width:3px;
+    background:var(--item-accent, var(--blue));
+    opacity:0;
+    transition:var(--transition-fast);
+}
+
+.productItem:hover{
+    background:rgba(255,255,255,.08);
+    border-color:rgba(255,255,255,.12);
+    transform:translateX(4px);
+}
+
+.productItem:hover::before{
+    opacity:1;
+}
+
+.productItemContent{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+}
+
+.productItemName{
+    font-size:16px;
+    font-weight:600;
+    letter-spacing:-.2px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:220px;
+}
+
+.productItemPrice{
+    font-size:15px;
+    font-weight:700;
+    color:var(--gold);
+    white-space:nowrap;
+    flex-shrink:0;
+}
+
+.listEmpty{
+    text-align:center;
+    color:var(--text-muted);
+    padding:24px;
+    font-size:14px;
+}
+
+/* Popup Dialog (anchored) */
+.popupDialog{
+    position:fixed;
+    background:var(--bg-elevated);
+    border:1px solid var(--card-border);
+    border-radius:var(--radius);
+    padding:24px;
+    box-shadow:var(--shadow-xl);
+    z-index:2000;
+    min-width:280px;
+    max-width:340px;
+    animation:popupIn .2s cubic-bezier(.4,0,.2,1);
+}
+
+.popupDialog::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;
+    height:3px;
+    background:var(--popup-accent, var(--blue));
+    border-radius:var(--radius) var(--radius) 0 0;
+}
+
+@keyframes popupIn{
+    from{opacity:0;transform:scale(.95) translateY(-8px);}
+    to{opacity:1;transform:none;}
+}
+
+.popupDialog h3{
+    margin:0 0 16px;
+    font-size:18px;
+    font-weight:700;
+    text-align:center;
+}
+
+.popupInfo{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:var(--radius-sm);
+    padding:16px;
+    margin-bottom:16px;
+    text-align:center;
+}
+
+.popupName{
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+.popupPrice{
+    font-size:22px;
+    font-weight:800;
+    color:var(--gold);
+}
+
+.popupActions{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.popupActions .actionBtn{
+    width:100%;
+    padding:14px;
+    font-size:14px;
+    font-weight:600;
+    margin:0;
+    box-shadow:none;
+    border:none;
+}
+
+.popupActions .actionBtn::before{display:none;}
+
+.popupActions .actionBtn.buyBtn{background:var(--green);box-shadow:0 2px 8px var(--green-glow);}
+.popupActions .actionBtn.buyBtn:hover{background:#16a34a;box-shadow:0 4px 12px var(--green-glow);}
+.popupActions .actionBtn.laterBtn{background:var(--gold);color:#1f2937;box-shadow:0 2px 8px var(--gold-glow);}
+.popupActions .actionBtn.laterBtn:hover{background:#f59e0b;box-shadow:0 4px 12px var(--gold-glow);}
+.popupActions .actionBtn.rejectBtn{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.2);color:var(--red);box-shadow:none;}
+.popupActions .actionBtn.rejectBtn:hover{background:var(--red);border-color:var(--red);color:white;box-shadow:0 4px 12px var(--red-glow);}
+
+.popupOverlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.3);
+    backdrop-filter:blur(4px);
+    z-index:1999;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s;
+}
+
+.popupOverlay.show{
+    opacity:1;
+    pointer-events:auto;
+}
+
 /* Buttons */
 button{
     width:100%;
