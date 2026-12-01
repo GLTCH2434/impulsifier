@@ -47,6 +47,7 @@ let purchasedList = JSON.parse(localStorage.getItem("impulsifierPurchased")) || 
 let reminders = JSON.parse(localStorage.getItem("impulsifierReminders")) || [];
 
 let currentCheckProduct = null;
+let pendingThinkProduct = null;
 let currentThinkItemId = null;
 let currentWishlistItemId = null;
 
@@ -250,14 +251,17 @@ function decideProduct(decision) {
         saveAll();
         renderListCards();
         showToast("Added to Wishlist ✓");
+        currentCheckProduct = null;
     } else if (decision === "later") {
         // Show reminder dialog, then add to Think List
+        // Store product data for reminder dialog to use
+        pendingThinkProduct = product;
         showReminderDialog(product);
+        // Don't nullify currentCheckProduct yet - wait for saveReminder
     } else if (decision === "reject") {
         showToast("Rejected", "error");
+        currentCheckProduct = null;
     }
-    
-    currentCheckProduct = null;
 }
 
 function showReminderDialog(product) {
@@ -271,10 +275,16 @@ function showReminderDialog(product) {
 function closeReminderDialog() {
     reminderDialog.classList.remove("show");
     currentReminderProductId = null;
+    pendingThinkProduct = null;
+}
+
+function closeReminderDialog() {
+    reminderDialog.classList.remove("show");
+    currentReminderProductId = null;
 }
 
 function saveReminder() {
-    if (!currentReminderProductId) return;
+    if (!currentReminderProductId || !pendingThinkProduct) return;
     const type = reminderTypeSelect.value;
     const value = Number(reminderValueInput.value);
     if (!value || value < 1) {
@@ -284,17 +294,12 @@ function saveReminder() {
     const ms = type === "hours" ? value * 60 * 60 * 1000 : value * 24 * 60 * 60 * 1000;
     const triggerAt = Date.now() + ms;
 
-    // Add to think list with reminder
-    const product = wishlist.find(p => p.id === currentReminderProductId) || 
-                    thinkList.find(p => p.id === currentReminderProductId) ||
-                    { id: currentReminderProductId }; // fallback
-    
-    // Find the actual product from currentCheckProduct flow
+    // Use pendingThinkProduct which has the correct data
     const thinkItem = {
         id: currentReminderProductId,
-        name: currentCheckProduct?.name || "",
-        price: currentCheckProduct?.price || 0,
-        workTime: currentCheckProduct?.workTime || "",
+        name: pendingThinkProduct.name,
+        price: pendingThinkProduct.price,
+        workTime: pendingThinkProduct.workTime,
         addedAt: new Date().toISOString(),
         reminderAt: triggerAt
     };
