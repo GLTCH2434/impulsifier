@@ -92,6 +92,15 @@ body{
     gap:12px;
 }
 
+.titleText{
+    display:flex;
+    flex-direction:column;
+}
+
+.titleText .subtitle{
+    margin-top:6px;
+}
+
 .appIcon{
     width:40px;
     height:40px;
