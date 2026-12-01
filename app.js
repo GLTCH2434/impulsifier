@@ -397,6 +397,7 @@ function renderListPopupItems(list, type) {
 function closeListPopup() {
     listPopupOverlay.classList.remove("show");
     listPopup.classList.remove("show");
+    closeItemActionPopup();
     currentListType = null;
 }
 
