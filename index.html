@@ -55,32 +55,18 @@
 
 </header>
 
-<!-- ADD PRODUCT -->
-<section class="card">
-    <h2>➕  Add Product to Wishlist</h2>
+<!-- CHECK PRODUCT SECTION -->
+<section class="card checkCard">
+    <h2>🔍  Check a Product</h2>
     <input id="productName" type="text" placeholder="Product name (e.g., iPhone 15)">
     <input id="productPrice" type="number" placeholder="Price (₹)" step="0.01" min="0">
-    <button onclick="addProduct()">Add to Wishlist</button>
+    <button id="checkBtn" onclick="checkProduct()">CHECK</button>
 </section>
 
-<!-- WISHLIST -->
-<section class="card">
-    <h2>🛒  Wishlist</h2>
-    <ul id="wishlist"></ul>
-    <div id="wishlistEmpty" class="statsEmpty" style="display:none;">No products yet. Add one above!</div>
-</section>
-
-<!-- BUY LATER LIST -->
-<section class="card" id="buyLaterSection" style="display:none;">
-    <h2>⏰  Buy Later</h2>
-    <ul id="buyLaterList"></ul>
-</section>
-
-<!-- PURCHASED LIST -->
-<section class="card" id="purchasedSection" style="display:none;">
-    <h2>✅  Purchased</h2>
-    <ul id="purchasedList"></ul>
-</section>
+<!-- LIST CARDS - Vertical buttons -->
+<div class="listCards" id="listCards">
+    <!-- Dynamically generated -->
+</div>
 
 <!-- PROFILE DIALOG -->
 <div id="overlay" onclick="closeProfileDialog()"></div>
@@ -103,11 +89,50 @@
     <button onclick="editProfile()" id="editProfileBtn" style="display:none; background:transparent; color:var(--blue); box-shadow:none; border:1px solid var(--blue); margin-top:12px;">Edit Profile</button>
 </div>
 
-<!-- REMINDER DIALOG -->
+<!-- CHECK RESULT DIALOG -->
+<div id="checkDialog" class="dialog">
+    <div class="dialogBox checkDialogBox">
+        <h2 id="checkDialogTitle">🔍  Decision Time</h2>
+        <div id="checkProductInfo"></div>
+        <div class="checkActions">
+            <button class="actionBtn buyBtn" onclick="decideProduct('buy')">✅  Buy → Wishlist</button>
+            <button class="actionBtn laterBtn" onclick="decideProduct('later')">⏰  Think About It</button>
+            <button class="actionBtn rejectBtn" onclick="decideProduct('reject')">❌  Reject</button>
+        </div>
+    </div>
+</div>
+
+<!-- THINK-ABOUT-IT REMINDER DIALOG (when timer expires) -->
+<div id="thinkReminderDialog" class="dialog">
+    <div class="dialogBox">
+        <h2>⏰  Time to Decide</h2>
+        <p style="color:var(--text-dim); margin-bottom:16px; font-size:14px;">Reminder for <strong id="thinkReminderProductName"></strong></p>
+        <div id="thinkReminderInfo"></div>
+        <div class="checkActions">
+            <button class="actionBtn buyBtn" onclick="resolveThinkItem('wishlist')">📝  Move to Wishlist</button>
+            <button class="actionBtn rejectBtn" onclick="resolveThinkItem('reject')">❌  Reject</button>
+        </div>
+    </div>
+</div>
+
+<!-- WISHLIST ITEM ACTION DIALOG -->
+<div id="wishlistActionDialog" class="dialog">
+    <div class="dialogBox">
+        <h2>🛒  Wishlist Action</h2>
+        <p style="color:var(--text-dim); margin-bottom:16px; font-size:14px;">Action for <strong id="wishlistActionProductName"></strong></p>
+        <div id="wishlistActionInfo"></div>
+        <div class="checkActions">
+            <button class="actionBtn buyBtn" onclick="resolveWishlistItem('bought')">✅  Bought</button>
+            <button class="actionBtn rejectBtn" onclick="resolveWishlistItem('reject')">❌  Reject</button>
+        </div>
+    </div>
+</div>
+
+<!-- REMINDER SETUP DIALOG (for "Later" choice) -->
 <div id="reminderDialog" class="dialog">
     <div class="dialogBox">
         <h2>⏰  Set Reminder</h2>
-        <p style="color:var(--text-dim); margin-bottom:16px; font-size:14px;">When should we remind you about <strong id="reminderProductName"></strong>?</p>
+        <p style="color:var(--text-dim); margin-bottom:16px; font-size:14px;">When to remind about <strong id="reminderProductName"></strong>?</p>
         <select id="reminderType">
             <option value="hours">In hours</option>
             <option value="days">In days</option>
