@@ -8,8 +8,7 @@ const monthlySalaryInput = document.getElementById("monthlySalary");
 const workingDaysInput = document.getElementById("workingDays");
 const hoursPerDayInput = document.getElementById("hoursPerDay");
 
-const profileAvatar = document.getElementById("profileAvatar");
-const profileNameTop = document.getElementById("profileNameTop");
+const profileEmoji = document.getElementById("profileEmoji");
 const profileDisplay = document.getElementById("profileDisplay");
 const profileForm = document.getElementById("profileForm");
 const displayName = document.getElementById("displayName");
@@ -207,15 +206,12 @@ function saveProfile() {
 
 function renderProfile() {
     if (!profile) {
-        profileAvatar.innerText = "👤";
-        profileNameTop.style.display = "none";
+        profileEmoji.innerText = "👤";
         checkBtn.disabled = true;
         checkBtn.style.opacity = "0.5";
     } else {
         const hourly = calculateHourlyRate();
-        profileAvatar.innerText = profile.name.charAt(0).toUpperCase();
-        profileNameTop.innerText = profile.name;
-        profileNameTop.style.display = "inline";
+        profileEmoji.innerText = profile.name.charAt(0).toUpperCase();
         checkBtn.disabled = false;
         checkBtn.style.opacity = "1";
     }
