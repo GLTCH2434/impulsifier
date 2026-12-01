@@ -93,9 +93,11 @@ body{
 }
 
 .appIcon{
-    color:#fff;
+    width:40px;
+    height:40px;
+    border-radius:10px;
     flex-shrink:0;
-    filter:drop-shadow(0 2px 8px rgba(255,255,255,.2));
+    filter:drop-shadow(0 2px 8px rgba(255,255,255,.15));
 }
 
 .topBarActions{
