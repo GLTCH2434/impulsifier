@@ -674,62 +674,33 @@ function renderStats() {
         </div>
     `;
 
-    if (thinkList.length > 0) {
-        html += `
-            <div class="statsSection">
-                <div class="statsSectionTitle">⏳ Think About It (${thinkList.length} items • ${money(thinkValue)} • ${formatTime(thinkHours)} work)</div>
-        `;
-        thinkList.forEach(p => {
-            html += `
-                <div class="statsItem">
-                    <div class="statsItemInfo">
-                        <span class="statsItemName">${escapeHtml(p.name)}</span>
-                        <span class="statsItemWorkTime">${p.workTime} work</span>
-                    </div>
-                    <span class="statsItemPrice">${money(p.price)}</span>
+    // Summary section
+    html += `
+        <div class="statsSection">
+            <div class="statsSectionTitle">Summary</div>
+            <div class="statsItem">
+                <div class="statsItemInfo">
+                    <span class="statsItemName">⏳ Think About It</span>
+                    <span class="statsItemWorkTime">${thinkList.length} items • ${formatTime(thinkHours)} work</span>
                 </div>
-            `;
-        });
-        html += `</div>`;
-    }
-
-    if (wishlist.length > 0) {
-        html += `
-            <div class="statsSection">
-                <div class="statsSectionTitle">🛒 Wishlist (${wishlist.length} items • ${money(wishlistValue)} • ${formatTime(wishlistHours)} work)</div>
-        `;
-        wishlist.forEach(p => {
-            html += `
-                <div class="statsItem">
-                    <div class="statsItemInfo">
-                        <span class="statsItemName">${escapeHtml(p.name)}</span>
-                        <span class="statsItemWorkTime">${p.workTime} work</span>
-                    </div>
-                    <span class="statsItemPrice">${money(p.price)}</span>
+                <span class="statsItemPrice">${money(thinkValue)}</span>
+            </div>
+            <div class="statsItem">
+                <div class="statsItemInfo">
+                    <span class="statsItemName">🛒 Wishlist</span>
+                    <span class="statsItemWorkTime">${wishlist.length} items • ${formatTime(wishlistHours)} work</span>
                 </div>
-            `;
-        });
-        html += `</div>`;
-    }
-
-    if (purchasedList.length > 0) {
-        html += `
-            <div class="statsSection">
-                <div class="statsSectionTitle">✅ Purchased (${purchasedList.length} items • ${money(purchasedValue)} • ${formatTime(purchasedHours)} work)</div>
-        `;
-        purchasedList.forEach(p => {
-            html += `
-                <div class="statsItem">
-                    <div class="statsItemInfo">
-                        <span class="statsItemName">${escapeHtml(p.name)}</span>
-                        <span class="statsItemWorkTime">${p.workTime} work</span>
-                    </div>
-                    <span class="statsItemPrice">${money(p.price)}</span>
+                <span class="statsItemPrice">${money(wishlistValue)}</span>
+            </div>
+            <div class="statsItem">
+                <div class="statsItemInfo">
+                    <span class="statsItemName">✅ Purchased</span>
+                    <span class="statsItemWorkTime">${purchasedList.length} items • ${formatTime(purchasedHours)} work</span>
                 </div>
-            `;
-        });
-        html += `</div>`;
-    }
+                <span class="statsItemPrice">${money(purchasedValue)}</span>
+            </div>
+        </div>
+    `;
 
     if (thinkList.length === 0 && wishlist.length === 0 && purchasedList.length === 0) {
         html = `<div class="statsEmpty">No products yet. Check a product to start!</div>`;
